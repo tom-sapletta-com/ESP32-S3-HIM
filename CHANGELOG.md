@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.3] - 2026-03-18
+
+### Docs
+- Update README.md
+- Update docs/documentation.md
+- Update docs/makefile.md
+- Update docs/troubleshooting.md
+- Update examples/README.md
+- Update scripts/README.md
+
+### Other
+- Update Makefile
+- Update examples/01_led_blink.py
+- Update examples/02_rgb_blink.py
+- Update img.png
+- Update img_1.png
+- Update img_2.png
+- Update scripts/boot-mode.sh
+- Update scripts/flash.sh
+- Update scripts/upload.sh
+
 ## [0.0.2] - 2026-03-18
 
 ### Docs

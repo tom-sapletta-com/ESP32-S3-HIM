@@ -5,20 +5,79 @@
 ### 1. Basic Examples
 
 #### LED Blink (`examples/01_led_blink.py`)
+Basic LED blink example using the built-in LED.
+
+**Hardware:**
+- Built-in LED on GPIO 2
+
+**Behavior:**
+- Blinks LED every 0.5 seconds
+- Prints status to serial
+
+**Upload:**
+```bash
+make test-led
+```
+
 ```python
 from machine import Pin
 import time
 
+# Initialize GPIO 2 as output for built-in LED
 led = Pin(2, Pin.OUT)
 
+print("LED blink example started")
+print("Built-in LED (GPIO 2) will blink every 0.5 seconds")
+
+# Main loop - blink LED forever
 while True:
-    led.value(1)
-    time.sleep(0.5)
-    led.value(0)
-    time.sleep(0.5)
+    led.value(1)  # Turn LED ON
+    print("LED: ON")
+    time.sleep(0.5)  # Wait 0.5 seconds
+    
+    led.value(0)  # Turn LED OFF
+    print("LED: OFF")
+    time.sleep(0.5)  # Wait 0.5 seconds
 ```
 
-#### Button Control (`examples/02_button_control.py`)
+#### RGB LED Blink (`examples/02_rgb_blink.py`)
+RGB LED blink example using the WS2812 RGB LED.
+
+**Hardware:**
+- WS2812 RGB LED on GPIO 21
+
+**Behavior:**
+- Blinks RGB LED every 1 second
+- Simple on/off control (not full color)
+
+**Upload:**
+```bash
+make test-rgb-simple
+```
+
+```python
+from machine import Pin
+import time
+
+# Initialize GPIO 21 as output for WS2812 RGB LED
+rgb_led = Pin(21, Pin.OUT)
+
+print("RGB LED blink example started")
+print("WS2812 RGB LED (GPIO 21) will blink every 1 second")
+print("Note: This is simple on/off, not full color control")
+
+# Main loop - blink RGB LED forever
+while True:
+    rgb_led.value(1)  # Turn RGB LED ON
+    print("RGB LED: ON")
+    time.sleep(1)  # Wait 1 second
+    
+    rgb_led.value(0)  # Turn RGB LED OFF
+    print("RGB LED: OFF")
+    time.sleep(1)  # Wait 1 second
+```
+
+#### Button Control (`examples/03_button_control.py`)
 ```python
 from machine import Pin
 import time
@@ -38,7 +97,7 @@ while True:
     time.sleep(0.05)
 ```
 
-#### PWM Dimming (`examples/03_pwm_dimming.py`)
+#### PWM Dimming (`examples/04_pwm_dimming.py`)
 ```python
 from machine import Pin, PWM
 import time
@@ -248,8 +307,8 @@ from machine import Pin, I2C
 import time
 
 def scan_i2c():
-    # Initialize I2C on GPIO 21 (SDA) and 22 (SCL)
-    i2c = I2C(0, scl=Pin(22), sda=Pin(21), freq=100000)
+    # Initialize I2C on GPIO 22 (SDA) and 23 (SCL) - avoid GPIO 21 (WS2812)
+    i2c = I2C(0, scl=Pin(23), sda=Pin(22), freq=100000)
     
     print("Scanning I2C devices...")
     devices = i2c.scan()
@@ -273,9 +332,9 @@ from machine import Pin, SPI
 import time
 
 def spi_test():
-    # Initialize SPI on GPIO 18 (SCK), 19 (MOSI), 21 (MISO)
+    # Initialize SPI on GPIO 18 (SCK), 19 (MOSI), 20 (MISO) - avoid GPIO 21 (WS2812)
     spi = SPI(0, baudrate=1000000, polarity=0, phase=0,
-              sck=Pin(18), mosi=Pin(19), miso=Pin(21))
+              sck=Pin(18), mosi=Pin(19), miso=Pin(20))
     
     print("SPI test - sending and receiving data")
     

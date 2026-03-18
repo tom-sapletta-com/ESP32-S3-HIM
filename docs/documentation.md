@@ -526,6 +526,11 @@ data = spi.readinto(buf)  # Read into buffer
 - [ESP32-S3 Datasheet](https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf)
 - [Waveshare ESP32-S3-Zero Wiki](https://www.waveshare.com/wiki/ESP32-S3-Zero)
 
+### Project Documentation
+- [Makefile Guide](makefile.md) - Complete Makefile reference
+- [Quick Start](../QUICKSTART.md) - 5-minute setup guide
+- [Examples](../examples/README.md) - Code examples
+
 ### Community
 - [MicroPython Forum](https://forum.micropython.org/)
 - [ESP32 Discussion](https://www.esp32.com/viewforum.php?f=19)

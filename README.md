@@ -1,7 +1,29 @@
 # ESP32-S3-HIM Project
 
+![img.png](img.png)
+
 ## 🎯 Project Overview
-This project demonstrates how to detect, flash, and program an ESP32-S3 board (Waveshare ESP32-S3-Zero) with MicroPython.
+This project demonstrates how to detect,
+flash, and program an ESP32-S3 board 
+(Waveshare ESP32-S3-Zero) with MicroPython.
+
+### Board 
+![img_1.png](img_1.png)
+[ESP32-S3-Zero - Waveshare Wiki](https://www.waveshare.com/wiki/ESP32-S3-Zero)
+
+> 1\. **ESP32-S3FH4R2 Dual-core processor**: Up to 240MHz operating frequency  
+> 2\. **USB Type-C port**: For program download and debugging  
+> 3\. **ME6217C33M5G**: Low dropout linear regulator with a maximum output current of 800mA  
+> 4\. **WS2812 colorful RGB LED**  
+> 5\. **2.4G ceramic antenna**  
+> 6\. **BOOT button**: Press it and then press the RESET button to enter download mode  
+> 7\. **RESET button**  
+> 8\. **ESP32-S3FH4R2 pins**
+
+### [LED](https://files.waveshare.com/wiki/ESP32-S3-Zero/XL-0807RGBC-WS2812B.pdf)
+ESP32-S3-Zero uses GPIO21 to connect with WS2812 RGB
+![img_2.png](img_2.png)
+
 
 ## 📋 Setup Complete
 - ✅ Board detected on `/dev/ttyACM1`
@@ -13,7 +35,6 @@ This project demonstrates how to detect, flash, and program an ESP32-S3 board (W
 - **Chip**: ESP32-S3 (QFN56) revision v0.2
 - **Features**: Wi-Fi, BT 5 (LE), Dual Core + LP Core, 240MHz
 - **Memory**: 4MB Flash, 2MB PSRAM
-- **MAC**: 1c:db:d4:86:20:54
 
 ## 💻 Software Setup
 - Python virtual environment: `esp32-env/`
@@ -89,6 +110,8 @@ ESP32-S3-HIM/
 ## 📚 Documentation
 - **Quick Start**: See `QUICKSTART.md` for rapid setup
 - **Full Documentation**: See `docs/documentation.md` for comprehensive guide
+- **Troubleshooting**: See `docs/troubleshooting.md` for common issues
+- **Makefile Guide**: See `docs/makefile.md` for Makefile commands
 - **Examples**: See `examples/README.md` for code examples
 - **Scripts**: See `scripts/README.md` for utility scripts
 - **Source**: See `src/README.md` for source code guide
@@ -125,6 +148,15 @@ make info          # Show board info
 make list-files    # List files on board
 make check         # Check project structure
 make clean         # Clean environment
+make flash-manual  # Show manual flash instructions
+```
+
+### Troubleshooting
+```bash
+make flash-manual  # Manual flash instructions
+make reset         # Reset board
+make info          # Check board status
+make check         # Verify setup
 ```
 
 ### Custom Uploads
@@ -135,8 +167,11 @@ make upload-<filename>  # Upload any src/<filename>.py
 ```
 
 ## 🔌 Pin Configuration
-- LED connected to GPIO 2 (built-in LED)
-- USB-Serial/JTAG mode for programming
+- **Built-in LED**: GPIO 2 (currently used in examples)
+- **WS2812 RGB LED**: GPIO 21 (requires neopixel library for full color)
+- **USB-Serial/JTAG**: Programming mode
+- **BOOT button**: Enter download mode with RESET
+- **RESET button**: Reset board
 
 ## License
 

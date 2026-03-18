@@ -21,6 +21,8 @@ help: ## Show this help message
 	@echo ""
 	@echo "Firmware:"
 	@echo "  flash          Flash MicroPython firmware"
+	@echo "  flash-bypass   Flash firmware bypassing reset"
+	@echo "  flash-manual   Show manual flash instructions"
 	@echo "  erase          Erase flash memory"
 	@echo ""
 	@echo "Development:"
@@ -33,6 +35,8 @@ help: ## Show this help message
 	@echo "  test-blink     Upload test blink (10 iterations)"
 	@echo "  test-continuous Upload continuous blink"
 	@echo "  test-led       Upload LED blink example"
+	@echo "  test-rgb       Upload RGB LED test"
+	@echo "  test-rgb-simple Upload simple RGB on/off"
 	@echo ""
 	@echo "Utilities:"
 	@echo "  list-files     List files on board"
@@ -64,41 +68,100 @@ clean: ## Clean virtual environment
 .PHONY: flash
 flash: ## Flash MicroPython firmware
 	@echo "Flashing firmware to $(PORT)..."
-	@source $(VENV)/bin/activate && \
-		esptool --chip esp32s3 --port $(PORT) erase-flash && \
-		esptool --chip esp32s3 --port $(PORT) write-flash -z 0x0 $(FIRMWARE)
-	@echo "Flash complete!"
+	@echo "IMPORTANT: If flashing fails, hold BOOT button and press RESET"
+	@if ! lsusb | grep -i espressif > /dev/null; then \
+		echo "Warning: No Espressif device found via USB"; \
+		echo "Check USB connection"; \
+	fi
+	@. $(VENV)/bin/activate && \
+		if esptool --chip esp32s3 --port $(PORT) --no-stub erase-flash 2>/dev/null; then \
+			echo "Flash erased successfully"; \
+			if esptool --chip esp32s3 --port $(PORT) --no-stub write-flash -z 0x0 $(FIRMWARE); then \
+				echo "Flash complete!"; \
+			else \
+				echo "Flash write failed. Trying without --no-stub..."; \
+				if esptool --chip esp32s3 --port $(PORT) write-flash -z 0x0 $(FIRMWARE); then \
+					echo "Flash complete!"; \
+				else \
+					echo "Both methods failed. Try manual boot mode:"; \
+					echo "1. Hold BOOT button"; \
+					echo "2. Press RESET button"; \
+					echo "3. Release BOOT button"; \
+					echo "4. Run: make flash"; \
+					echo ""; \
+					echo "Or try bypass mode: make flash-bypass"; \
+					exit 1; \
+				fi; \
+			fi; \
+		else \
+			echo "Flash erase failed. Manual instructions:"; \
+			echo "1. Hold BOOT button"; \
+			echo "2. Press RESET button"; \
+			echo "3. Release BOOT button"; \
+			echo "4. Run: make flash"; \
+			echo ""; \
+			echo "Alternative: make flash PORT=/dev/ttyACM0"; \
+			echo "Or try bypass mode: make flash-bypass"; \
+			exit 1; \
+		fi
+
+.PHONY: flash-bypass
+flash-bypass: ## Flash firmware bypassing reset (use if board is already in boot mode)
+	@echo "Flashing firmware to $(PORT) in bypass mode..."
+	@echo "This assumes board is already in boot mode"
+	@. $(VENV)/bin/activate && \
+		if esptool --chip esp32s3 --port $(PORT) --before no_reset write-flash -z 0x0 $(FIRMWARE); then \
+			echo "Flash complete!"; \
+		else \
+			echo "Bypass flash failed. Try manual boot mode:"; \
+			echo "1. Hold BOOT button"; \
+			echo "2. Press RESET button"; \
+			echo "3. Release BOOT button"; \
+			echo "4. Run: make flash-bypass"; \
+			exit 1; \
+		fi
 
 .PHONY: erase
 erase: ## Erase flash memory
 	@echo "Erasing flash memory..."
-	@source $(VENV)/bin/activate && esptool --chip esp32s3 --port $(PORT) erase-flash
+	@. $(VENV)/bin/activate && esptool --chip esp32s3 --port $(PORT) --no-stub erase-flash
 	@echo "Flash erased!"
+
+.PHONY: flash-manual
+flash-manual: ## Manual flash instructions
+	@echo "Manual Flash Instructions:"
+	@echo "1. Hold BOOT button"
+	@echo "2. Press RESET button"
+	@echo "3. Release BOOT button"
+	@echo "4. Run: make flash"
+	@echo ""
+	@echo "Current port: $(PORT)"
+	@echo "Alternative port: make flash PORT=/dev/ttyACM0"
 
 # Development commands
 .PHONY: upload
 upload: ## Upload main.py to board
 	@echo "Uploading main.py to board..."
-	@source $(VENV)/bin/activate && rshell --port $(PORT) --buffer-size 32 cp $(SRC_DIR)/main.py /pyboard/main.py
+	@. $(VENV)/bin/activate && rshell --port $(PORT) --buffer-size 32 cp $(SRC_DIR)/main.py /pyboard/main.py
 	@echo "Upload complete!"
 
 .PHONY: upload-continuous
 upload-continuous: ## Upload continuous blink to board
 	@echo "Uploading continuous blink..."
-	@source $(VENV)/bin/activate && rshell --port $(PORT) --buffer-size 32 cp $(SRC_DIR)/continuous_blink.py /pyboard/main.py
+	@. $(VENV)/bin/activate && rshell --port $(PORT) --buffer-size 32 cp $(SRC_DIR)/continuous_blink.py /pyboard/main.py
 	@echo "Upload complete!"
 
 .PHONY: upload-test
 upload-test: ## Upload test blink to board
 	@echo "Uploading test blink..."
-	@source $(VENV)/bin/activate && rshell --port $(PORT) --buffer-size 32 cp $(SRC_DIR)/test_blink.py /pyboard/main.py
+	@. $(VENV)/bin/activate && rshell --port $(PORT) --buffer-size 32 cp $(SRC_DIR)/test_blink.py /pyboard/main.py
 	@echo "Upload complete!"
 
 # Pattern rule for uploading any file
 upload-%: ## Upload specific file (usage: make upload-<filename>)
 	@if [ -f "$(SRC_DIR)/$*.py" ]; then \
 		echo "Uploading $*.py to board..."; \
-		source $(VENV)/bin/activate && rshell --port $(PORT) --buffer-size 32 cp $(SRC_DIR)/$*.py /pyboard/main.py; \
+		. $(VENV)/bin/activate && rshell --port $(PORT) --buffer-size 32 cp $(SRC_DIR)/$*.py /pyboard/main.py; \
 		echo "Upload complete!"; \
 	else \
 		echo "File $(SRC_DIR)/$*.py not found!"; \
@@ -112,7 +175,7 @@ monitor: ## Monitor serial output
 .PHONY: repl
 repl: ## Access REPL
 	@echo "Accessing REPL on $(PORT)..."
-	@source $(VENV)/bin/activate && rshell --port $(PORT) --buffer-size 32 repl
+	@. $(VENV)/bin/activate && rshell --port $(PORT) --buffer-size 32 repl
 
 # Testing commands
 .PHONY: test-blink
@@ -126,19 +189,31 @@ test-continuous: upload-continuous ## Run continuous blink
 .PHONY: test-led
 test-led: ## Upload LED blink example
 	@echo "Uploading LED blink example..."
-	@source $(VENV)/bin/activate && rshell --port $(PORT) --buffer-size 32 cp examples/01_led_blink.py /pyboard/main.py
+	@. $(VENV)/bin/activate && rshell --port $(PORT) --buffer-size 32 cp examples/01_led_blink.py /pyboard/main.py
+	@echo "Upload complete!"
+
+.PHONY: test-rgb
+test-rgb: ## Upload RGB LED test
+	@echo "Uploading RGB LED test..."
+	@. $(VENV)/bin/activate && rshell --port $(PORT) --buffer-size 32 cp $(SRC_DIR)/rgb_led_test.py /pyboard/main.py
+	@echo "Upload complete!"
+
+.PHONY: test-rgb-simple
+test-rgb-simple: ## Upload simple RGB on/off test
+	@echo "Uploading simple RGB on/off test..."
+	@. $(VENV)/bin/activate && rshell --port $(PORT) --buffer-size 32 cp $(SRC_DIR)/rgb_simple.py /pyboard/main.py
 	@echo "Upload complete!"
 
 # Utility commands
 .PHONY: list-files
 list-files: ## List files on board
 	@echo "Files on board:"
-	@source $(VENV)/bin/activate && rshell --port $(PORT) --buffer-size 32 ls /pyboard
+	@. $(VENV)/bin/activate && rshell --port $(PORT) --buffer-size 32 ls /pyboard
 
 .PHONY: reset
 reset: ## Reset board
 	@echo "Resetting board..."
-	@source $(VENV)/bin/activate && python3 -c "import serial, time; ser = serial.Serial('$(PORT)', 115200, timeout=1); ser.write(b'\x04'); time.sleep(1); ser.close()"
+	@. $(VENV)/bin/activate && python3 -c "import serial, time; ser = serial.Serial('$(PORT)', 115200, timeout=1); ser.write(b'\x04'); time.sleep(1); ser.close()"
 	@echo "Board reset!"
 
 .PHONY: info
@@ -148,7 +223,7 @@ info: ## Show board information
 	@echo "Firmware: $(FIRMWARE)"
 	@if [ -c "$(PORT)" ]; then \
 		echo "Status: Connected"; \
-		source $(VENV)/bin/activate && esptool --chip esp32s3 --port $(PORT) chip_id; \
+		. $(VENV)/bin/activate && esptool --chip esp32s3 --port $(PORT) chip-id; \
 	else \
 		echo "Status: Not connected"; \
 		echo "Available ports:"; \

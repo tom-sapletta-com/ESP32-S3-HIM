@@ -22,7 +22,7 @@ if [ ! -c "$PORT" ]; then
 fi
 
 # Activate virtual environment
-source esp32-env/bin/activate
+. esp32-env/bin/activate
 
 # Upload file
 rshell --port "$PORT" --buffer-size 32 cp "$FILE" /pyboard/main.py
