@@ -39,6 +39,9 @@ help: ## Show this help message
 	@echo "  test-rgb-simple Upload simple RGB on/off"
 	@echo "  test-mouse     Upload mouse circle demo"
 	@echo "  test-keyboard  Upload keyboard ABCD demo"
+	@echo "  test-bluetooth-mouse Upload Bluetooth mouse demo"
+	@echo "  test-bluetooth-keyboard Upload Bluetooth keyboard demo"
+	@echo "  test-bluetooth-hid Upload complete Bluetooth HID demo"
 	@echo ""
 	@echo "Utilities:"
 	@echo "  list-files     List files on board"
@@ -238,6 +241,36 @@ test-keyboard: ## Upload keyboard ABCD demo
 test-mouse-keyboard: ## Upload complete mouse and keyboard demo
 	@echo "Uploading complete mouse and keyboard demo..."
 	@. $(VENV)/bin/activate && rshell --port $(PORT) --buffer-size 32 cp $(SRC_DIR)/mouse_keyboard_demo.py /pyboard/main.py
+	@echo "Upload complete!"
+
+.PHONY: test-bluetooth-mouse
+test-bluetooth-mouse: ## Upload Bluetooth mouse demo
+	@echo "Uploading Bluetooth mouse demo..."
+	@. $(VENV)/bin/activate && rshell --port $(PORT) --buffer-size 32 cp $(SRC_DIR)/bluetooth_mouse.py /pyboard/main.py
+	@echo "Upload complete!"
+
+.PHONY: test-bluetooth-keyboard
+test-bluetooth-keyboard: ## Upload Bluetooth keyboard demo
+	@echo "Uploading Bluetooth keyboard demo..."
+	@. $(VENV)/bin/activate && rshell --port $(PORT) --buffer-size 32 cp $(SRC_DIR)/bluetooth_keyboard.py /pyboard/main.py
+	@echo "Upload complete!"
+
+.PHONY: test-bluetooth-hid
+test-bluetooth-hid: ## Upload complete Bluetooth HID demo
+	@echo "Uploading complete Bluetooth HID demo..."
+	@. $(VENV)/bin/activate && rshell --port $(PORT) --buffer-size 32 cp $(SRC_DIR)/bluetooth_hid_demo.py /pyboard/main.py
+	@echo "Upload complete!"
+
+.PHONY: test-bluetooth-mouse-simple
+test-bluetooth-mouse-simple: ## Upload simple Bluetooth mouse demo
+	@echo "Uploading simple Bluetooth mouse demo..."
+	@. $(VENV)/bin/activate && rshell --port $(PORT) --buffer-size 32 cp $(SRC_DIR)/bluetooth_mouse_simple.py /pyboard/main.py
+	@echo "Upload complete!"
+
+.PHONY: test-bluetooth-keyboard-simple
+test-bluetooth-keyboard-simple: ## Upload simple Bluetooth keyboard demo
+	@echo "Uploading simple Bluetooth keyboard demo..."
+	@. $(VENV)/bin/activate && rshell --port $(PORT) --buffer-size 32 cp $(SRC_DIR)/bluetooth_keyboard_simple.py /pyboard/main.py
 	@echo "Upload complete!"
 
 # Utility commands
