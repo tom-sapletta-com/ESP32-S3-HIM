@@ -206,3 +206,19 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# ESP32-S3 Project Specific
+esp32-env/
+*.bin
+*.elf
+*.map
+current_main.py
+*.tmp
+*.temp
+*.log
+*.bak
+*.backup
+
+# Configuration with secrets
+config.py
+secrets.py
