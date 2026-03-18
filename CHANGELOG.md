@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.4] - 2026-03-18
+
+### Docs
+- Update examples/README.md
+
+### Other
+- Update Makefile
+- Update examples/03_mouse_circle.py
+- Update examples/04_keyboard_abcd.py
+- Update examples/05_complete_hid.py
+
 ## [0.0.3] - 2026-03-18
 
 ### Docs

@@ -98,24 +98,66 @@ while True:
 ```
 
 #### PWM Dimming (`examples/04_pwm_dimming.py`)
-```python
-from machine import Pin, PWM
-import time
+PWM LED dimming example.
 
-led = PWM(Pin(2), freq=1000)  # 1kHz PWM
+**Hardware:**
+- LED on GPIO 2 (PWM capable)
 
-print("PWM dimming example")
+**Behavior:**
+- Smooth fade in/out
+- 256 brightness levels
 
-while True:
-    # Fade in
-    for duty in range(0, 1024, 16):
-        led.duty(duty)
-        time.sleep(0.02)
-    
-    # Fade out
-    for duty in range(1023, -1, -16):
-        led.duty(duty)
-        time.sleep(0.02)
+**Upload:**
+```bash
+make upload-pwm
+```
+
+#### Mouse Circle (`examples/03_mouse_circle.py`)
+USB HID mouse control example.
+
+**Hardware:**
+- ESP32-S3-Zero USB-C port
+
+**Behavior:**
+- Draws 100px circle with mouse
+- Alternates left and right clicks
+- Repeats continuously
+
+**Upload:**
+```bash
+make test-mouse
+```
+
+#### Keyboard ABCD (`examples/04_keyboard_abcd.py`)
+USB HID keyboard control example.
+
+**Hardware:**
+- ESP32-S3-Zero USB-C port
+
+**Behavior:**
+- Types A, B, C, D keys sequentially
+- 0.3 second delays between keys
+- Repeats continuously
+
+**Upload:**
+```bash
+make test-keyboard
+```
+
+#### Complete HID Demo (`examples/05_complete_hid.py`)
+Combined mouse and keyboard demo.
+
+**Hardware:**
+- ESP32-S3-Zero USB-C port
+
+**Behavior:**
+- Mouse circle with clicks
+- Keyboard ABCD typing
+- Alternates between both
+
+**Upload:**
+```bash
+make test-mouse-keyboard
 ```
 
 ### 2. Sensor Examples

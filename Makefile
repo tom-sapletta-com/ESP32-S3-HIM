@@ -37,6 +37,8 @@ help: ## Show this help message
 	@echo "  test-led       Upload LED blink example"
 	@echo "  test-rgb       Upload RGB LED test"
 	@echo "  test-rgb-simple Upload simple RGB on/off"
+	@echo "  test-mouse     Upload mouse circle demo"
+	@echo "  test-keyboard  Upload keyboard ABCD demo"
 	@echo ""
 	@echo "Utilities:"
 	@echo "  list-files     List files on board"
@@ -167,6 +169,22 @@ upload-%: ## Upload specific file (usage: make upload-<filename>)
 		echo "File $(SRC_DIR)/$*.py not found!"; \
 	fi
 
+# Mouse and keyboard specific uploads
+upload-mouse-circle: ## Upload mouse circle demo
+	@echo "Uploading mouse circle demo..."
+	@. $(VENV)/bin/activate && rshell --port $(PORT) --buffer-size 32 cp $(SRC_DIR)/mouse_circle.py /pyboard/main.py
+	@echo "Upload complete!"
+
+upload-keyboard-abcd: ## Upload keyboard ABCD demo
+	@echo "Uploading keyboard ABCD demo..."
+	@. $(VENV)/bin/activate && rshell --port $(PORT) --buffer-size 32 cp $(SRC_DIR)/keyboard_abcd.py /pyboard/main.py
+	@echo "Upload complete!"
+
+upload-mouse-keyboard: ## Upload complete mouse and keyboard demo
+	@echo "Uploading complete mouse and keyboard demo..."
+	@. $(VENV)/bin/activate && rshell --port $(PORT) --buffer-size 32 cp $(SRC_DIR)/mouse_keyboard_demo.py /pyboard/main.py
+	@echo "Upload complete!"
+
 .PHONY: monitor
 monitor: ## Monitor serial output
 	@echo "Monitoring serial output on $(PORT)..."
@@ -202,6 +220,24 @@ test-rgb: ## Upload RGB LED test
 test-rgb-simple: ## Upload simple RGB on/off test
 	@echo "Uploading simple RGB on/off test..."
 	@. $(VENV)/bin/activate && rshell --port $(PORT) --buffer-size 32 cp $(SRC_DIR)/rgb_simple.py /pyboard/main.py
+	@echo "Upload complete!"
+
+.PHONY: test-mouse
+test-mouse: ## Upload mouse circle demo
+	@echo "Uploading mouse circle demo..."
+	@. $(VENV)/bin/activate && rshell --port $(PORT) --buffer-size 32 cp $(SRC_DIR)/mouse_circle.py /pyboard/main.py
+	@echo "Upload complete!"
+
+.PHONY: test-keyboard
+test-keyboard: ## Upload keyboard ABCD demo
+	@echo "Uploading keyboard ABCD demo..."
+	@. $(VENV)/bin/activate && rshell --port $(PORT) --buffer-size 32 cp $(SRC_DIR)/keyboard_abcd.py /pyboard/main.py
+	@echo "Upload complete!"
+
+.PHONY: test-mouse-keyboard
+test-mouse-keyboard: ## Upload complete mouse and keyboard demo
+	@echo "Uploading complete mouse and keyboard demo..."
+	@. $(VENV)/bin/activate && rshell --port $(PORT) --buffer-size 32 cp $(SRC_DIR)/mouse_keyboard_demo.py /pyboard/main.py
 	@echo "Upload complete!"
 
 # Utility commands
